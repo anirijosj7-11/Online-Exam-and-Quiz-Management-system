@@ -1,182 +1,92 @@
 # Online Examination and Quiz Management System
 
-A team-based **C project** that provides a simple command-line quiz and
-examination system. Administrators can maintain questions, students can
-attend an examination, answers are evaluated automatically, scores are
-calculated, and examination results are saved for later review.
+A modular **C project** providing a command-line quiz and examination
+management system. Administrators can add, view, and delete questions as
+well as configure exam settings; students can register and attend
+examinations (supporting both Multiple-Choice and True/False questions);
+answers are evaluated automatically; scores and percentages are calculated;
+and questions, responses, and results are persisted using text files.
 
-> **Project status:** Planning / development\
-> **Language:** C\
+> **Project status:** Implemented (ready for module PRs & final review)  
+> **Repository:** <https://github.com/anirijosj7-11/Online-Exam-and-Quiz-Management-system>  
+> **Language:** C (`-std=c11`)  
 > **Course requirement:** Demonstrate arrays, functions, pointers,
 > structures, unions, file pointers, and storage classes.
 
+---
+
 ## 1. Project objectives
 
--   Allow an administrator to enter and manage quiz questions.
--   Display questions and answer options to students.
--   Accept student responses and evaluate them automatically.
--   Calculate and display the student's score.
--   Save questions, responses, and examination results using files.
--   Demonstrate the mandatory C concepts listed in the project brief.
+- Allow an administrator to add, view, and delete quiz questions (`MCQ` and `True/False`) and configure passing percentage / default marks.
+- Display questions and answer options clearly to students.
+- Accept student responses (including safe skipping for unanswered questions) and evaluate them automatically.
+- Calculate and display detailed student scores, breakdowns, and `PASS`/`FAIL` status.
+- Persist questions, student responses, and examination results using `FILE *` operations.
+- Clearly demonstrate every mandatory C concept listed in the project brief.
+
+---
 
 ## 2. Team members and responsibilities
 
-The responsibilities below are a proposed division of work. Each member
-should implement their module, test it independently, and help with
-integration and documentation.
+Each module lives in its own header and source file so team members can
+commit and open Pull Requests independently without merge conflicts.
 
-  --------------------------------------------------------------------------------------------
-  Team member                                  Assigned module         Main responsibilities
-  -------------------------------------------- ----------------------- -----------------------
-  **1. Ani Rijo S J**                          Project integration,    Maintain shared headers
-                                               data structures, and    and structures; define
-                                               file management         `Question`, `Student`,
-                                                                       and `ExamResult`;
-                                                                       coordinate module
-                                                                       integration; implement
-                                                                       or review file storage
-                                                                       for questions,
-                                                                       responses, and results;
-                                                                       maintain the README and
-                                                                       GitHub project.
+| Team member | Assigned module | Main responsibilities & owned files |
+| :--- | :--- | :--- |
+| **1. Ani Rijo S J** (`@anirijosj7-11`) | Project integration, data structures, and file management | Shared headers & data structures (`Question`, `Student`, `ExamResult`, `AnswerFormat` union); `main.c` entry menu & `extern` config; `FILE *` storage for questions, responses, and results; `build.bat`, `README.md`, and `.gitignore`.<br>**Files:** `include/models.h`, `include/storage.h`, `src/main.c`, `src/storage.c`, `build.bat` |
+| **2. Varshan Praakash** (`@Varshan17k`) | Question bank and administrator module | Administrator menu; add, view, and delete questions; store question text, options, and answers in arrays; configure shared exam settings; input validation.<br>**Files:** `include/question_bank.h`, `src/question_bank.c` |
+| **3. Dharani Dharan** (`@dharani-0228`) | Student examination module | Student registration (`studentId`, `name`); question presentation flow; response capture with safe skip (`-`); `static` session attempt counter; trigger evaluation and persistence.<br>**Files:** `include/exam.h`, `src/exam.c` |
+| **4. \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_** | Evaluation and result module | Answer checking (`evaluateAnswer`), score calculation (`calculateScore`), `ExamResult` builder, formatted scorecard display (`displayResult`), and saved-results table viewer.<br>**Files:** `include/evaluation.h`, `src/evaluation.c` |
 
-  **2. Varshan Praakash**                      Question bank and       Build the administrator
-                                               administrator module    menu; add and display
-                                                                       questions; store
-                                                                       question text, options,
-                                                                       and correct answers in
-                                                                       arrays; implement
-                                                                       question input and
-                                                                       validation.
+> **Note:** The fourth member's name is intentionally left blank until confirmed. Update Section 2 and Section 10 once finalized.
 
-  **3. Dharani Dharan**                        Student examination     Build the student flow;
-                                               module                  collect student
-                                                                       details; display
-                                                                       questions; accept and
-                                                                       store student answers;
-                                                                       manage the examination
-                                                                       attempt flow.
-
-  **4.                                         Evaluation and result   Implement answer
-  \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_**   module                  checking, score
-                                                                       calculation, result
-                                                                       display, and
-                                                                       result-report
-                                                                       generation; test
-                                                                       correct, incorrect, and
-                                                                       unanswered response
-                                                                       cases.
-  --------------------------------------------------------------------------------------------
-
-**Note:** The fourth member's name is intentionally left blank. Update
-this row when the member is confirmed. The team can adjust
-responsibilities together if workload changes.
+---
 
 ## 3. Module breakdown
 
-The project can be organized into the following modules. The exact file
-names can be adjusted during implementation, but keep the interfaces
-consistent.
+| Module & files | Purpose | Key functions & contents |
+| :--- | :--- | :--- |
+| **Shared data definitions**<br>`include/models.h` | Common structures, union, constants, and `extern` declarations used across all modules. | `Question`, `Student`, `ExamResult`, `QuestionType`, `AnswerFormat` (`union`), `g_passingPercentage`, `g_marksPerQuestion` |
+| **Main menu & integration**<br>`src/main.c` | Defines shared `extern` settings, initializes data files, loads questions, and routes menu actions. | `main()`, `g_passingPercentage` (`50`), `g_marksPerQuestion` (`1`) |
+| **Question bank (Admin)**<br>`include/question_bank.h`<br>`src/question_bank.c` | Allows the administrator to manage questions and exam settings. | `runAdminMenu()`, `addQuestion()`, `displayQuestion()`, `displayAllQuestions()`, `deleteQuestionById()`, `adminConfigureExamSettings()` |
+| **Examination (Student)**<br>`include/exam.h`<br>`src/exam.c` | Conducts the student exam and tracks session attempts. | `startStudentExam()`, `collectStudentDetails()`, `conductExamination()`, `getExamAttemptCount()` |
+| **Evaluation & results**<br>`include/evaluation.h`<br>`src/evaluation.c` | Evaluates responses, computes scores, and displays individual or saved results. | `evaluateAnswer()`, `calculateScore()`, `buildExamResult()`, `displayResult()`, `viewSavedResultsMenu()` |
+| **File storage & input helpers**<br>`include/storage.h`<br>`src/storage.c` | Handles `FILE *` persistence and safe console input parsing/sanitization. | `ensureDataFilesExist()`, `saveQuestions()`, `loadQuestions()`, `saveStudentResponses()`, `saveExamResult()`, `loadExamResults()`, `readLineTrimmed()`, `readIntInRange()` |
 
-  -----------------------------------------------------------------------
-  Module / suggested      Purpose                 Main functions /
-  files                                           contents
-  ----------------------- ----------------------- -----------------------
-  **Shared data           Common structures and   `Question`, `Student`,
-  definitions**           constants used by all   `ExamResult`,
-  `models.h`              modules.                answer-format `union`,
-                                                  constants, and function
-                                                  declarations.
+### Application flow
 
-  **Main menu** `main.c`  Starts the application  Main menu, menu
-                          and directs users to    validation, calls to
-                          administrator or        other modules.
-                          student functions.      
+1. At startup, `main()` calls `ensureDataFilesExist()` (which creates `data/` and seeds 5 sample C questions if `data/questions.txt` does not exist yet) and loads questions into memory.
+2. The main menu lets users choose **Administrator Menu**, **Student Examination**, **View Saved Examination Results**, **View Session Attempt Count**, or **Exit**.
+3. In the **Administrator Menu**, an admin can add `MCQ` or `True/False` questions, list all questions, delete a question by ID, or update the passing percentage and default marks.
+4. In **Student Examination**, the student enters their ID and name, answers (or skips with `-` / Enter) each question, and immediately receives an evaluated scorecard.
+5. Responses are appended to `data/responses.txt` and evaluated results are appended to `data/results.txt`.
 
-  **Question bank**       Allows the              Question arrays,
-  `question_bank.c`,      administrator to add    `addQuestion()`,
-  `question_bank.h`       and display questions.  `displayQuestion()`,
-                                                  question input and
-                                                  validation.
+---
 
-  **Examination**         Runs the student        Student details,
-  `exam.c`, `exam.h`      examination.            question navigation,
-                                                  response arrays,
-                                                  `displayQuestion()`,
-                                                  answer collection.
+## 4. Mandatory C concepts demonstrated
 
-  **Evaluation and        Checks responses and    `evaluateAnswer()`,
-  results**               produces scores and     `calculateScore()`,
-  `evaluation.c`,         reports.                `displayResult()`,
-  `evaluation.h`                                  result summary.
+Each mandatory C concept is implemented and marked with `[Concept: ...]` comments in the source code:
 
-  **File storage**        Saves and loads project File-pointer operations
-  `storage.c`,            data.                   for question data,
-  `storage.h`                                     student responses, and
-                                                  examination results.
-  -----------------------------------------------------------------------
+| C concept | Implementation in this project |
+| :--- | :--- |
+| **Arrays** | `Question questions[MAX_QUESTIONS]` in `src/main.c`; `char options[MAX_OPTIONS][MAX_OPT_LEN]`, `text[MAX_TEXT_LEN]`, `questionIds[MAX_QUESTIONS]`, and `responses[MAX_QUESTIONS]` in `include/models.h`. |
+| **Functions** | Modular functions across all 4 modules, including `displayQuestion()`, `evaluateAnswer()`, `calculateScore()`, and `displayResult()`. |
+| **Pointers** | Passing `Question *`, `Student *`, `ExamResult *`, and `int *questionCount`; pointer arithmetic (`const Question *qPtr = questions`) in `calculateScore()` in `src/evaluation.c`. |
+| **Structures** | `Question`, `Student`, and `ExamResult` structs defined in `include/models.h`. |
+| **Union** | `AnswerFormat` union in `include/models.h` sharing memory between Multiple-Choice (`mcq` options + `correctOption`) and True/False (`tf` hint + `correctTF`) representations. |
+| **File pointers** | `FILE *` operations (`fopen`, `fgets`, `fprintf`, `fclose`) in `src/storage.c` for `data/questions.txt`, `data/responses.txt`, and `data/results.txt`. |
+| **Storage classes** | `extern` (`g_passingPercentage`, `g_marksPerQuestion` in `include/models.h` & `src/main.c`); `static` (`s_attemptCount` in `src/exam.c` & internal helpers); `auto` (`auto int tempScore = 0;` in `src/evaluation.c`); `register` (`register int i;` loop counters in `src/evaluation.c`). |
 
-### Suggested application flow
+---
 
-1.  The application displays the main menu.
-2.  The administrator adds questions to the question bank.
-3.  The student enters their details and starts the examination.
-4.  The system displays each question and records the selected answer.
-5.  The evaluation module compares responses with the correct answers.
-6.  The score is calculated and the result is displayed.
-7.  Questions and examination records are stored in files.
+## 5. Project folder structure
 
-## 4. Mandatory C concepts
-
-The implementation must visibly demonstrate each concept below. Add a
-short code comment where each concept is used so it is easy to identify
-during evaluation.
-
-  -----------------------------------------------------------------------
-  C concept                           Planned use in this project
-  ----------------------------------- -----------------------------------
-  **Arrays**                          Store question text, options,
-                                      correct answers, student responses,
-                                      and scores.
-
-  **Functions**                       Implement `displayQuestion()`,
-                                      `evaluateAnswer()`,
-                                      `calculateScore()`, and
-                                      `displayResult()`.
-
-  **Pointers**                        Pass question and answer arrays to
-                                      evaluation functions; use pointers
-                                      for shared data and file operations
-                                      where appropriate.
-
-  **Structures**                      Define `Question`, `Student`, and
-                                      `ExamResult` structures.
-
-  **Union**                           Store alternative answer formats,
-                                      such as multiple-choice data or
-                                      true/false data, in a shared answer
-                                      representation.
-
-  **File pointers**                   Use `FILE *` and file operations to
-                                      store and retrieve questions,
-                                      student responses, and examination
-                                      results.
-
-  **Storage classes**                 Demonstrate `static` for the
-                                      examination attempt count,
-                                      `register` for a suitable iteration
-                                      variable, `auto` for a temporary
-                                      score variable, and `extern` for a
-                                      shared examination setting.
-  -----------------------------------------------------------------------
-
-## 5. Suggested folder structure
-
-``` text
+```text
 online-examination-quiz-system/
 │
 ├── README.md
 ├── .gitignore
+├── build.bat
 ├── include/
 │   ├── models.h
 │   ├── question_bank.h
@@ -192,100 +102,109 @@ online-examination-quiz-system/
 │   └── storage.c
 │
 ├── data/
-│   ├── questions.txt
-│   ├── responses.txt
-│   └── results.txt
+│   ├── .gitkeep
+│   ├── questions.txt      (ignored by git; auto-created/seeded on first run)
+│   ├── responses.txt      (ignored by git; auto-created on first run)
+│   └── results.txt        (ignored by git; auto-created on first run)
 │
 └── docs/
     └── screenshots/
+        └── .gitkeep
 ```
 
-The `data/` files may be created by the program when it runs. Do not
-commit real student personal information or private examination data. If
-sample data is needed, use fictional records.
+> **Privacy note:** `data/*.txt` and compiled binaries (`quiz.exe`) are ignored in `.gitignore` so student records and build artifacts are never accidentally committed.
 
-## 6. Function interface plan
+---
 
-Agree on function signatures before everyone starts coding. This reduces
-merge conflicts and integration problems.
+## 6. Core function interfaces
 
-Example starting point (the team may refine parameter types after
-agreeing on the structures):
+Key shared interfaces defined in `include/`:
 
-``` c
+```c
 void displayQuestion(const Question *question);
 int evaluateAnswer(const Question *question, const Student *student);
 int calculateScore(const Question questions[], const Student *student, int count);
 void displayResult(const ExamResult *result);
 ```
 
-The team should also agree on how answers are represented, how many
-options a question can have, and how unanswered questions are stored.
+- `evaluateAnswer()` returns `1` for correct, `0` for incorrect, and `-1` for unanswered (`'-'`).
+- Both `MCQ` (`A`–`D`) and `True/False` (`T`/`F`) question types are supported uniformly via `QuestionType` and `AnswerFormat`.
+
+---
 
 ## 7. Build and run
 
-A compiler such as GCC can be used. Once all source files are
-implemented, compile them together. For example:
+### Option A: Single-click build on Windows (`build.bat`)
 
-``` bash
-gcc src/main.c src/question_bank.c src/exam.c src/evaluation.c src/storage.c -Iinclude -o quiz
+Double-click `build.bat` in File Explorer to compile all modules into `quiz.exe` and launch the program interactively, or run from Command Prompt / PowerShell:
+
+```bat
+build.bat --build-only
+quiz.exe
+```
+
+### Option B: Manual compilation with GCC
+
+Compile all source files using C11 (`-std=c11` is required so the `auto` storage class compiles cleanly on modern GCC versions):
+
+```bash
+gcc -std=c11 -Wall -Wextra -Iinclude src/main.c src/question_bank.c src/exam.c src/evaluation.c src/storage.c -o quiz
 ```
 
 Run on Linux or macOS:
 
-``` bash
+```bash
 ./quiz
 ```
 
 Run on Windows Command Prompt:
 
-``` bat
+```bat
 quiz.exe
 ```
 
-The build command assumes the source files and function definitions
-match the suggested structure. Update it if the team changes file names.
+---
 
 ## 8. GitHub collaboration workflow
 
-1.  Clone the repository to your computer.
-2.  Create a separate branch for your module, for example
-    `feature/question-bank`.
-3.  Make changes only to the files assigned to you.
-4.  Compile and test your module before pushing.
-5.  Commit with a clear message, such as
-    `Add question input and display`.
-6.  Push your branch and open a Pull Request.
-7.  Ask another team member to review the changes.
-8.  Merge into `main` only after the code builds and the team agrees.
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/anirijosj7-11/Online-Exam-and-Quiz-Management-system.git
+   ```
+2. Create a separate branch for your assigned module (for example, `feature/question-bank`, `feature/student-exam`, or `feature/evaluation`).
+3. Modify or add only the files assigned to your module.
+4. Compile and test your changes before pushing (`build.bat --build-only`).
+5. Commit with a clear message, push your branch, and open a Pull Request into `main`.
+6. Review and merge once all modules build cleanly together.
 
-Avoid having multiple members edit the same source file at the same
-time. Coordinate shared header changes before making them.
+---
 
 ## 9. Testing checklist
 
--   [ ] Administrator can add a question and its options.
--   [ ] Questions can be displayed correctly.
--   [ ] Student details and answers are recorded.
--   [ ] Correct answers receive marks.
--   [ ] Incorrect answers are evaluated correctly.
--   [ ] Unanswered questions are handled safely.
--   [ ] The final score is calculated correctly.
--   [ ] Results are displayed and saved.
--   [ ] Saved questions and results can be read back.
--   [ ] Invalid menu choices and invalid answer inputs are handled.
--   [ ] All mandatory C concepts are demonstrated in the source code.
+- [x] Administrator can add a question and its options.
+- [x] Questions can be displayed correctly.
+- [x] Student details and answers are recorded.
+- [x] Correct answers receive marks.
+- [x] Incorrect answers are evaluated correctly.
+- [x] Unanswered questions are handled safely (`-`).
+- [x] The final score is calculated correctly.
+- [x] Results are displayed and saved.
+- [x] Saved questions and results can be read back.
+- [ ] Invalid menu choices and invalid answer inputs are handled (implemented; run manual edge-case test after merging all PRs).
+- [x] All mandatory C concepts are demonstrated in the source code.
+
+---
 
 ## 10. Contribution record
 
-Update this section as work is completed.
+| Member | Contribution / files | Status |
+| :--- | :--- | :--- |
+| Ani Rijo S J | `include/models.h`, `include/storage.h`, `src/main.c`, `src/storage.c`, `build.bat`, `README.md` | Pushed to `main` |
+| Varshan Praakash | `include/question_bank.h`, `src/question_bank.c` | Pushed to `main` |
+| Dharani Dharan | `include/exam.h`, `src/exam.c` | Implemented (pending branch/PR) |
+| \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_ | `include/evaluation.h`, `src/evaluation.c` | Implemented (pending branch/PR) |
 
-  Member                                     Contribution / files   Status
-  ------------------------------------------ ---------------------- -------------
-  Ani Rijo S J                               To be updated          Not started
-  Varshan Praakash                           To be updated          Not started
-  Dharani Dharan                             To be updated          Not started
-  \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_   To be updated          Not started
+---
 
 ## 11. License
 
