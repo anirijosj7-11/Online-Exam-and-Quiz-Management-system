@@ -36,9 +36,7 @@ commit and open Pull Requests independently without merge conflicts.
 | **1. Ani Rijo S J** (`@anirijosj7-11`) | Project integration, data structures, and file management | Shared headers & data structures (`Question`, `Student`, `ExamResult`, `AnswerFormat` union); `main.c` entry menu & `extern` config; `FILE *` storage for questions, responses, and results; `build.bat`, `README.md`, and `.gitignore`.<br>**Files:** `include/models.h`, `include/storage.h`, `src/main.c`, `src/storage.c`, `build.bat` |
 | **2. Varshan Praakash** (`@Varshan17k`) | Question bank and administrator module | Administrator menu; add, view, and delete questions; store question text, options, and answers in arrays; configure shared exam settings; input validation.<br>**Files:** `include/question_bank.h`, `src/question_bank.c` |
 | **3. Dharani Dharan** (`@dharani-0228`) | Student examination module | Student registration (`studentId`, `name`); question presentation flow; response capture with safe skip (`-`); `static` session attempt counter; trigger evaluation and persistence.<br>**Files:** `include/exam.h`, `src/exam.c` |
-| **4. \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_** | Evaluation and result module | Answer checking (`evaluateAnswer`), score calculation (`calculateScore`), `ExamResult` builder, formatted scorecard display (`displayResult`), and saved-results table viewer.<br>**Files:** `include/evaluation.h`, `src/evaluation.c` |
-
-> **Note:** The fourth member's name is intentionally left blank until confirmed. Update Section 2 and Section 10 once finalized.
+| **4. Pavan Sundhar** (`@s-pavansundhar`) | Evaluation and result module | Answer checking (`evaluateAnswer`), score calculation (`calculateScore`), `ExamResult` builder, formatted scorecard display (`displayResult`), and saved-results table viewer.<br>**Files:** `include/evaluation.h`, `src/evaluation.c` |
 
 ---
 
@@ -202,7 +200,7 @@ quiz.exe
 | Ani Rijo S J | `include/models.h`, `include/storage.h`, `src/main.c`, `src/storage.c`, `build.bat`, `README.md` | Pushed to `main` |
 | Varshan Praakash | `include/question_bank.h`, `src/question_bank.c` | Pushed to `main` |
 | Dharani Dharan | `include/exam.h`, `src/exam.c` | Implemented (pending branch/PR) |
-| \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_ | `include/evaluation.h`, `src/evaluation.c` | Implemented (pending branch/PR) |
+| Pavan Sundhar | `include/evaluation.h`, `src/evaluation.c` | Implemented (pending branch/PR) |
 
 ---
 
